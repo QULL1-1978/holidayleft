@@ -7,7 +7,7 @@ Maintenance: when an edition has finished, add the next one (the build prints a 
 series without a future edition).
 """
 
-CHECKED = "2026-11-02"
+CHECKED = "2026-12-01"
 
 CATEGORIES = [
     ("multi", "Olympic and multi-sport Games", "🏅"),
@@ -38,7 +38,7 @@ S = "provisional"
 C = "confirmed"
 UCI_CAL = "https://www.uci.org/pressrelease/discover-the-calendar-for-the-2027-uci-cycling-world-championships-in-haute-savoie-mont-blanc/1tEIUtEoRq13aaef4p3bdx"
 UEC_CAL = "https://www.uec.ch/"
-UEC_PDF = "https://www.uec.ch/resources/2026%20Events/UEC_calendar_events_2026_2032_v30.10.2026.pdf"
+UEC_PDF = "https://www.uec.ch/resources/2026%20Events/UEC_calendar_events_2027_2032_v18.11.2026.pdf"
 WT27 = "https://www.domestiquecycling.com/en/2027-uci-worldtour-calendar/"
 
 EVENTS = [
@@ -146,10 +146,9 @@ EVENTS = [
                    "source": "https://www.letourfemmes.fr/en/news/2026/discover-on-22-october-the-route-of-the-2027-tour-de-france-femmes-avec-zwift/1302620",
                    "note": "Nine stages, presented on 22 October 2026. The race starts in Leeds on Friday 30 July and finishes on the Puy de Dôme on Saturday 7 August."}]},
     {"slug": "giro-d-italia", "name": "Giro d'Italia", "cat": "tours",
-     "about": "The Giro d'Italia is the Italian Grand Tour, first held in 1909. The leader wears the pink jersey (maglia rosa). The 2027 race is reported to start in Trieste.",
-     "editions": [{"name": "2027", "start": "2027-05-08", "end": "2027-05-30", "place": "Italy (start reported in Trieste)", "status": S,
-                   "source": "https://www.domestiquecycling.com/en/news/2027-giro-ditalia-start-in-trieste-revealed-with-mortirolo-and-zoncolan-expected-on-route/",
-                   "note": "Dates are reported by cycling media. The route presentation was expected in November."}]},
+     "about": "The Giro d'Italia is the Italian Grand Tour, first held in 1909. The leader wears the pink jersey (maglia rosa). The 2027 race starts in Trieste and finishes in Rome.",
+     "editions": [{"name": "2027", "start": "2027-05-08", "end": "2027-05-30", "place": "Trieste to Rome, Italy", "status": C,
+                   "source": "https://www.giroditalia.it/en/news/from-trieste-to-rome-giro-ditalia-2027-route-unveiled/"}]},
     {"slug": "vuelta-a-espana", "name": "Vuelta a España", "cat": "tours",
      "about": "The Vuelta a España is the Spanish Grand Tour, first held in 1935. The leader wears the red jersey. In 2027 it moves to September because of the UCI World Championships and starts in Santiago de Compostela.",
      "editions": [{"name": "2027 (Santiago de Compostela to Madrid)", "start": "2027-09-04", "end": "2027-09-26", "place": "Santiago de Compostela to Madrid, Spain", "status": C,
@@ -170,7 +169,7 @@ EVENTS = [
     {"slug": "il-lombardia", "name": "Il Lombardia", "cat": "monuments",
      "about": "Il Lombardia, the \"Race of the Falling Leaves\", is the last Monument of the season. It was first held in 1905 and is usually run in autumn in northern Italy.",
      "editions": [{"name": "2027", "start": "2027-10-09", "end": "2027-10-09", "place": "Lombardy, Italy", "status": S, "source": WT27,
-                   "note": "Sources disagree: most give Saturday 9 October 2027, one gives 10 October. The race is usually held on a Saturday."}]},
+                   "note": "The UCI WorldTour calendar as reported lists Saturday 9 October; the organiser has not published the date yet."}]},
     # ------------------------------------------------------------------ UCI World Championships 2027
     {"slug": "uci-world-championships", "name": "UCI Cycling World Championships (Super Worlds)", "cat": "uci",
      "about": "In 2027 the UCI brings road, track, gravel, mountain bike, BMX, indoor cycling, para-cycling and other disciplines together in one Super Worlds in Haute-Savoie, France. Track events are held near Paris. Winners wear the rainbow jersey.",
@@ -200,7 +199,9 @@ EVENTS = [
     {"slug": "uci-cyclo-cross-world-championships", "name": "UCI Cyclo-cross World Championships", "cat": "uci",
      "about": "The Cyclo-cross World Championships are held in winter on a short muddy circuit. The first edition was in 1950. In 2027 they are held in Ostend, Belgium, with a course on the Wellington Hippodrome and the beach.",
      "editions": [{"name": "Ostend 2027", "start": "2027-01-29", "end": "2027-01-31", "place": "Ostend, Belgium", "status": C,
-                   "source": "https://www.flandersclassics.be/en/news/battle-for-the-cyclo-cross-rainbow-jersey-of-uci-world-champion-in-2027-at-the-wellington-hippodrome-and-ostend-beach"}]},
+                   "source": "https://www.flandersclassics.be/en/news/battle-for-the-cyclo-cross-rainbow-jersey-of-uci-world-champion-in-2027-at-the-wellington-hippodrome-and-ostend-beach"},
+                  {"name": "Hoogerheide 2028", "start": "2028-01-28", "end": "2028-01-30", "place": "Hoogerheide, Netherlands", "status": C,
+                   "source": "https://teamtoc.nl/en/news/team-toc-opnieuw-organisatiepartner-wk-veldrijden-hoogerheide"}]},
     {"slug": "uci-indoor-cycling-world-championships", "name": "UCI Indoor Cycling World Championships", "cat": "uci",
      "about": "The Indoor Cycling World Championships include artistic cycling and cycle-ball. In 2027 they are held in La Roche-sur-Foron as part of the Super Worlds.",
      "editions": [{"name": "La Roche-sur-Foron 2027", "start": "2027-09-03", "end": "2027-09-05", "place": "La Roche-sur-Foron, France", "status": C, "source": UCI_CAL}]},
@@ -238,6 +239,10 @@ EVENTS = [
      "see_also": ["uci-mtb-xco-world-championships"],
      "about": "The UEC Mountain Bike European Championships are the main European mountain bike championships. In 2027 they are held in Gothenburg, Sweden.",
      "editions": [{"name": "Gothenburg 2027", "start": "2027-08-03", "end": "2027-08-08", "place": "Gothenburg, Sweden", "status": C, "source": UEC_CAL}]},
+    {"slug": "uec-mtb-downhill-european-championships", "name": "UEC MTB Downhill European Championships", "cat": "uec",
+     "about": "The UEC Downhill European Championships decide the European champions in downhill mountain biking, a timed run down a steep and technical course. In 2027 they are held in La Molina in the Catalan Pyrenees.",
+     "editions": [{"name": "La Molina 2027", "start": "2027-08-13", "end": "2027-08-15", "place": "La Molina, Catalonia, Spain", "status": C,
+                   "source": "https://www.uec.ch/en/actu/388/eurodhi26-scarsi-and-revelli-crowned-in-vitosha"}]},
     {"slug": "uec-gravel-european-championships", "name": "UEC Gravel European Championships", "cat": "uec",
      "see_also": ["uci-gravel-world-championships"],
      "about": "The UEC Gravel European Championships are one of the newest European cycling titles, raced on mixed gravel and forest roads. In 2027 they are held in Lahti, Finland.",
@@ -246,7 +251,7 @@ EVENTS = [
      "see_also": ["uci-cyclo-cross-world-championships"],
      "about": "The UEC Cyclo-cross European Championships decide the European champions in cyclo-cross for elite, under-23 and junior riders. They are held in early November, at the start of the winter season.",
      "editions": [{"name": "2027", "start": "2027-11-05", "end": "2027-11-07", "place": "To be announced", "status": S, "source": UEC_PDF,
-                   "note": "The UEC calendar reserves 5–7 November 2027; the host had not been chosen yet."}]},
+                   "note": "The UEC calendar lists the 2027 edition as awarded for 5–7 November; the host has not been announced yet."}]},
     {"slug": "uec-mtb-marathon-european-championships", "name": "UEC MTB Marathon European Championships", "cat": "uec",
      "about": "The UEC MTB Marathon European Championships decide the European champions in long-distance mountain biking for elite and masters riders. In 2027 they are held in Jerez de los Caballeros in Extremadura, Spain.",
      "editions": [{"name": "Jerez de los Caballeros 2027", "start": "2027-05-16", "end": "2027-05-16", "place": "Jerez de los Caballeros, Spain", "status": C, "source": UEC_PDF}]},
