@@ -643,8 +643,19 @@ def build_isday(c, offset):
 <p class="mut">The answer is worked out for the date in {esc(name)}'s main time zone ({esc(c["tz"])}). "Partly" means the day is a holiday only in some regions.</p>
 {upcoming_table(c, after)}
 {isday_faq(c, word, nxt)}"""
-    title = f"Is {word.capitalize()} a Public Holiday in {name}? ({fmt_date(target, False)})"
-    desc = f"Find out right now whether {word} is a public holiday in {name}, with the next holiday and a countdown."
+    # Title and description name the next holiday with its date, so a snippet Google cached days ago stays true.
+    hol = next((r for r in headline(c) if r["date"] >= target), None)
+    if hol:
+        short = f'{hol["date"].day} {MONTHS[hol["date"].month - 1][:3]} {hol["date"].year}'
+        if hol["date"] == target:
+            title = f'Is {word.capitalize()} a Holiday in {name}? Yes, {hol["name"]} ({short})'
+        else:
+            title = f'Is {word.capitalize()} a Holiday in {name}? Next: {hol["name"]}, {short}'
+        desc = (f'Next public holiday in {name}: {hol["name"]} on {fmt_date(hol["date"])}. '
+                f'Check whether {word} is a public holiday, with a live countdown and all upcoming holidays.')
+    else:
+        title = f"Is {word.capitalize()} a Public Holiday in {name}? ({fmt_date(target, False)})"
+        desc = f"Find out right now whether {word} is a public holiday in {name}, with the next holiday and a countdown."
     path = f"/is-{word}-a-holiday-in-{s}/"
     add(path, layout(path, title, desc, body,
                      {"type": "isday", "offset": offset, "tz": c["tz"], "h": hmap,
