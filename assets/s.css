@@ -165,3 +165,4 @@ footer a:hover{color:var(--acc)}
 .cc-b #cc-yes{background:var(--acc);border-color:var(--acc);color:#fff}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cc-b #cc-yes{color:#04231a}}
 :root[data-theme=dark] .cc-b #cc-yes{color:#04231a}
+.hnotes dt{font-weight:600;margin-top:14px}.hnotes dd{margin:4px 0 0}

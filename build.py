@@ -22,6 +22,7 @@ from zoneinfo import ZoneInfo
 import content as TXT
 import dates_data as DD
 import events_data as EVD
+import holiday_notes as HN
 
 ROOT = Path(__file__).parent
 DATA = ROOT / "data"
@@ -375,6 +376,38 @@ def wk_text(days):
 
 
 # ---------------------------------------------------------------- load data
+def apply_fixes(cc, pub):
+    """Corrections to the Nager.Date data from holiday_notes.FIXES (checked against official sources).
+    A fix that no longer matches the data (the source was corrected) is skipped with a note in the build log."""
+    for f in HN.FIXES.get(cc, []):
+        op, name = f["op"], f["name"]
+        if op == "remove":
+            n0 = len(pub)
+            pub[:] = [r for r in pub if not (r["name"] == name and (not f.get("dates") or r["date"].isoformat() in f["dates"]))]
+            if len(pub) == n0:
+                print(f"FIX skipped (nothing to remove): {cc} {name}")
+        elif op == "move":
+            hit = [r for r in pub if r["name"] == name and r["date"].isoformat() == f["from"]]
+            if not hit:
+                print(f"FIX skipped (date not found): {cc} {name} {f['from']}")
+            for r in hit:
+                r["date"] = dt.date.fromisoformat(f["to"])
+        elif op == "rename":
+            hit = [r for r in pub if r["name"] == name]
+            if not hit:
+                print(f"FIX skipped (name not found): {cc} {name}")
+            for r in hit:
+                if r["local"] == r["name"]:
+                    r["local"] = f["to"]
+                r["name"] = f["to"]
+        elif op == "add":
+            if any(r["date"].isoformat() == f["date"] and r["name"] == name for r in pub):
+                print(f"FIX skipped (already in data): {cc} {name} {f['date']}")
+                continue
+            pub.append({"date": dt.date.fromisoformat(f["date"]), "name": name, "local": f.get("local", name),
+                        "global": True, "counties": []})
+
+
 def load_countries():
     DATA.mkdir(exist_ok=True)
     cs = cached("countries.json", f"{API}/AvailableCountries")
@@ -406,6 +439,7 @@ def load_countries():
                 (pub if "Public" in (h.get("types") or []) else other).append(rec)
         if not pub:
             continue
+        apply_fixes(cc, pub)
         pub.sort(key=lambda r: r["date"])
         other.sort(key=lambda r: r["date"])
         out.append({
@@ -442,6 +476,38 @@ def scope_pill(r):
         return '<span class="pill">Nationwide</span>'
     cs = ", ".join(r["counties"][:6]) + ("…" if len(r["counties"]) > 6 else "")
     return f'<span class="pill reg">Some regions{(": " + esc(cs)) if cs else ""}</span>'
+
+
+def hnote(c, hname):
+    """{"about", "source"} for a country-specific holiday, or None."""
+    return HN.NOTES.get(c["cc"], {}).get("holidays", {}).get(hname)
+
+
+def src_link(url):
+    host = re.sub(r"^www\.", "", url.split("/")[2]) if "//" in url else url
+    return f'<a href="{esc(url)}" rel="noopener">{esc(host)}</a>'
+
+
+def weekend_rule_html(c):
+    """Sentence on what happens when a holiday falls on a weekend, with its source, or ''."""
+    n = HN.NOTES.get(c["cc"], {})
+    if not n.get("weekend"):
+        return ""
+    src = f' <span class="mut">(Source: {src_link(n["weekend_source"])})</span>' if n.get("weekend_source") else ""
+    return f'{esc(n["weekend"])}{src}'
+
+
+def weekend_tail(c):
+    rule = weekend_rule_html(c)
+    return ". " + rule if rule else ". Whether a day in lieu is given depends on local rules."
+
+
+def about_html(c, hname):
+    n = hnote(c, hname)
+    if not n:
+        return ""
+    return (f'<h2>About {esc(hname)}</h2><p>{esc(n["about"])} <span class="mut">(Source: {src_link(n["source"])}; '
+            f'checked {esc(fmt_date(_d(HN.CHECKED), False))})</span></p>')
 
 
 def holiday_slugs(c):
@@ -494,6 +560,18 @@ def build_country(c, all_countries):
                 for r in lw)
             parts.append(f'<h3>Long weekends in {esc(name)} in {y}</h3><p>Nationwide holidays that fall on a Friday or Monday give a three-day weekend:</p><ul>{items}</ul>')
 
+    noted = [(hn, hnote(c, hn)) for hn in dict.fromkeys(r["name"] for r in c["pub"]) if hnote(c, hn)]
+    if noted:
+        items = "".join(
+            f'<dt><a href="/days-until/{s}/{slugify(hn)}/">{esc(hn)}</a></dt><dd>{esc(n["about"])} '
+            f'<span class="mut">(Source: {src_link(n["source"])})</span></dd>' for hn, n in noted)
+        also = HN.ALSO.get(c["cc"])
+        parts.append(f'<h2>What the public holidays in {esc(name)} mark</h2><dl class="hnotes">{items}</dl>'
+                     + (f'<p>{esc(also)}</p>' if also else '') +
+                     f'<p class="mut">Descriptions checked on {esc(fmt_date(_d(HN.CHECKED), False))}.</p>')
+    if weekend_rule_html(c):
+        parts.append(f'<h3>When a public holiday falls on a weekend</h3><p>{weekend_rule_html(c)}</p>')
+
     if c["other"]:
         oth = [r for r in c["other"] if r["date"].year == YEAR]
         if oth:
@@ -541,7 +619,7 @@ def build_country(c, all_countries):
     faq_items.append((f"Is today a public holiday in {name}?",
                       f'Use the live checker: <a href="/is-today-a-holiday-in-{s}/">is today a public holiday in {esc(name)}</a>. It works out the date in {esc(name)}\'s own time zone. You can also check <a href="/is-tomorrow-a-holiday-in-{s}/">tomorrow</a>.'))
     faq_items.append((f"Which public holidays in {name} fall on a weekend in {YEAR}?",
-                      ("; ".join(f'{esc(r["name"])} ({esc(fmt_date(r["date"]))})' for r in wk_end) + ". Whether a day in lieu is given depends on local rules."
+                      ("; ".join(f'{esc(r["name"])} ({esc(fmt_date(r["date"]))})' for r in wk_end) + weekend_tail(c)
                        if wk_end else f"None of the nationwide public holidays in {YEAR} fall on a weekend.")))
     faq_items.append((f"Are there long weekends in {name} in {YEAR}?",
                       (f"Yes. {len(lw_all)} nationwide holidays fall on a Friday or a Monday: "
@@ -603,6 +681,8 @@ def isday_faq(c, word, nxt):
     if nxt:
         items.append((f"When is the next public holiday in {name}?",
                       f"{esc(nxt['name'])} on {esc(fmt_date(nxt['date']))}."))
+    if weekend_rule_html(c):
+        items.append((f"What happens when a public holiday in {name} falls on a weekend?", weekend_rule_html(c)))
     return faq_html(items)
 
 
@@ -639,6 +719,7 @@ def build_isday(c, offset):
 <p class="mut" id="detail" style="margin:4px 0 0">{esc(detail)}</p>
 </div>
 {nxt_html}
+{about_html(c, h["n"]) if h and hnote(c, h["n"]) else (about_html(c, nxt["name"]) if nxt else "")}
 <p><a href="{other_path}">Is {other} a holiday in {esc(name)}?</a> · <a href="/holidays/{s}/">All {esc(name)} public holidays {YEAR}</a></p>
 <p class="mut">The answer is worked out for the date in {esc(name)}'s main time zone ({esc(c["tz"])}). "Partly" means the day is a holiday only in some regions.</p>
 {upcoming_table(c, after)}
@@ -677,7 +758,7 @@ def holiday_extra(c, sl, recs, nxt):
     wkend = [r for r in recs if r["date"].weekday() >= 5]
     items.append((f"Does {hn} fall on a weekend?",
                   ("In " + " and ".join(f'{r["date"].year} it falls on a {WD[r["date"].weekday()]}' for r in wkend)
-                   + ". Whether a day in lieu is given depends on local rules.") if wkend
+                   + weekend_tail(c)) if wkend
                   else f"Not in the years listed: {esc(hn)} falls on a weekday in {', '.join(str(r['date'].year) for r in recs)}."))
     after = [r for r in headline(c) if r["date"] > nxt]
     if after:
@@ -715,6 +796,7 @@ def build_country_holiday(c):
         body = f"""<h1>How many days until {esc(r0["name"])} in {esc(name)}?</h1>
 {until_block(days, fmt_date(nxt), wk_text(days))}
 <p>{esc(r0["name"])}{local} is {scope} in {esc(name)}. In {nxt.year} it falls on a {WD[nxt.weekday()]}.</p>
+{about_html(c, r0["name"])}
 <h2>{esc(r0["name"])} dates in {esc(name)}</h2>
 <div class="tw"><table><tr><th>Date</th><th>Applies</th></tr>{rows}</table></div>
 {holiday_extra(c, sl, recs, nxt)}
@@ -1611,6 +1693,27 @@ def main():
             shutil.copytree(f, DIST / f.name)
         else:
             shutil.copy(f, DIST / f.name)
+    # old holiday pages that FIXES renamed or removed: small redirect pages (not in the sitemap)
+    by_cc = {c["cc"]: c for c in countries}
+    for cc, fixes in HN.FIXES.items():
+        c = by_cc.get(cc)
+        if not c:
+            continue
+        live = holiday_slugs(c)
+        for f in fixes:
+            if f["op"] == "rename":
+                old, target = slugify(f["name"]), f'/days-until/{c["slug"]}/{slugify(f["to"])}/'
+            elif f["op"] == "remove" and not f.get("dates"):
+                old, target = slugify(f["name"]), f'/holidays/{c["slug"]}/'
+            else:
+                continue
+            out = DIST / "days-until" / c["slug"] / old / "index.html"
+            if old in live or out.exists():
+                continue
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(f'<!doctype html><meta charset="utf-8"><title>Moved</title><meta name="robots" content="noindex">'
+                           f'<link rel="canonical" href="{SITE_URL}{target}"><meta http-equiv="refresh" content="0; url={target}">'
+                           f'<p><a href="{target}">This page has moved.</a></p>', encoding="utf8")
     (DIST / "d").mkdir()
     for c in countries:
         hmap = {}
