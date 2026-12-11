@@ -1649,6 +1649,29 @@ def _clear_readonly(func, path, _exc):
 
 
 # ---------------------------------------------------------------- main
+# Thin pages kept for visitors but marked noindex,follow and left out of the sitemap (step 3, 11.12.2026):
+# Google indexed ~1.85k of ~3.8k pages and left ~2k as "Discovered - currently not indexed".
+# Territories under ~100k people (and the three smallest states): all their country pages.
+TINY = {"AI", "BM", "VG", "BQ", "KY", "CX", "CC", "CK", "FK", "FO", "GI", "GL", "GG", "IM", "MS", "NU", "NF", "MP",
+        "PN", "BL", "SH", "MF", "PM", "SX", "SJ", "TK", "TC", "WF", "AX", "NR", "TV", "VA"}
+SHARED_MAX = 3  # a country's "days until X" page stays indexed only if X is held in at most this many countries,
+                # or the page has its own explanation (holiday_notes); generic ones (Christmas Day in 150 countries) are noindex
+
+
+def mark_thin_pages(countries):
+    used = {}
+    for c in countries:
+        for sl in holiday_slugs(c):
+            used[sl] = used.get(sl, 0) + 1
+    for c in countries:
+        s = c["slug"]
+        if c["cc"] in TINY:
+            NOINDEX.update({f"/holidays/{s}/", f"/is-today-a-holiday-in-{s}/", f"/is-tomorrow-a-holiday-in-{s}/"})
+        for sl, recs in holiday_slugs(c).items():
+            if c["cc"] in TINY or (used[sl] > SHARED_MAX and not hnote(c, recs[0]["name"])):
+                NOINDEX.add(f"/days-until/{s}/{sl}/")
+
+
 def main():
     countries = load_countries()
     print("countries:", len(countries))
@@ -1662,6 +1685,7 @@ def main():
                 if (c["cc"], sl) not in seen:
                     seen.add((c["cc"], sl))
                     HOLIDAY_INDEX.setdefault(sl, []).append((c, r))
+    mark_thin_pages(countries)
     holiday_counts = {}
     for c in countries:
         build_country(c, countries)
